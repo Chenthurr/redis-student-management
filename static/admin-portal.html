@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management | Control Centre</title>
+<style>
+:root{--bg:#0b1120;--panel:#111c32;--panel2:#17243a;--line:#263650;--text:#edf3fb;--muted:#91a2ba;--gold:#e2ad55;--green:#36c98f;--red:#ef6877;--blue:#48a9d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.sidebar{position:fixed;inset:0 auto 0 0;width:238px;background:#101a2d;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 8px 24px;border-bottom:1px solid var(--line)}.mark{width:42px;height:42px;border-radius:12px;background:var(--gold);color:#111827;display:grid;place-items:center;font-size:22px;font-weight:900}.brand strong{display:block}.brand small{color:var(--gold);font-size:10px;letter-spacing:1.5px}
+.nav-label{margin:25px 10px 8px;color:#71829b;font-size:10px;font-weight:800;letter-spacing:1.4px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#b4c1d3;text-align:left;padding:11px 12px;border-radius:8px}.nav button:hover,.nav button.active{background:#263650;color:#f3c36f}.nav button span{display:inline-block;width:25px}
+.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 8px 4px;color:#c5d1e1;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px}
+.main{margin-left:238px;min-height:100vh}.topbar{height:66px;position:sticky;top:0;z-index:4;background:rgba(17,28,50,.96);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}.topbar small{color:var(--muted)}.online{color:#8ce4bd;font-size:12px}
+.content{max-width:1500px;margin:auto;padding:28px 30px 50px}.page{display:none}.page.active{display:block}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}.heading h1{font-size:25px;margin:0 0 5px}.heading p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px}.metric{padding:18px}.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.metric-icon{width:34px;height:34px;border-radius:9px;background:#24344d;display:grid;place-items:center;color:var(--gold);font-size:17px}.metric-value{font-size:26px;font-weight:750;margin-top:13px}.metric-note{font-size:11px;color:var(--muted);margin-top:2px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:28px 0 13px}.section-title h2{font-size:17px;margin:0}.section-title p{color:var(--muted);font-size:12px;margin:3px 0 0}
+.panel{padding:18px}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}.field,input,select{background:#0b1425;border:1px solid #34445e;color:var(--text);border-radius:8px;padding:10px 12px;outline:none}.field:focus,input:focus,select:focus{border-color:var(--gold)}
+.btn{border:1px solid transparent;border-radius:8px;padding:9px 13px;font-weight:650;font-size:12px}.primary{background:var(--gold);color:#111827}.secondary{background:#24344d;color:#dce7f5;border-color:#34445e}.danger{background:#4a202d;color:#ffb5bf;border-color:#713342}.small{padding:6px 9px;font-size:11px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;margin-top:14px}th{text-align:left;color:#91a2ba;font-size:10px;letter-spacing:.8px;text-transform:uppercase;padding:12px;border-bottom:1px solid var(--line)}td{padding:13px 12px;border-bottom:1px solid #202e44;color:#dce5f1;font-size:12px}tbody tr:hover{background:#15233a}.id-chip{color:#f1c574;background:#352c1e;padding:4px 7px;border-radius:5px;font-size:11px}.empty{text-align:center;color:var(--muted);padding:28px}
+.status-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.status-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:17px}.status-card strong{display:block;font-size:14px}.status-card span{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.method{font-size:10px;font-weight:900;border-radius:5px;padding:5px 8px}.hit{background:#123c30;color:#7ce0b5}.miss{background:#48232e;color:#ff9ba8}
+.modal-backdrop{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}.modal-backdrop.show{display:flex}.modal{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}.modal h2{margin:0 0 15px;font-size:19px}.modal form{display:grid;gap:11px}.modal label{display:grid;gap:5px;color:var(--muted);font-size:12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:7px}
+.toast{position:fixed;right:22px;bottom:22px;background:#183b31;border:1px solid #286b53;color:#b8f3d8;padding:12px 16px;border-radius:9px;display:none;z-index:30;max-width:min(480px,90vw)}.toast.error{background:#48232e;border-color:#713342;color:#ffc0c7}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#a9e4c7;margin:0}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{width:205px}.main{margin-left:205px}}
+@media(max-width:700px){.sidebar{position:static;width:auto;height:auto;padding:12px}.brand{padding-bottom:12px}.nav-label,.side-bottom{display:none}.nav{grid-template-columns:repeat(2,1fr);margin-top:10px}.main{margin:0}.topbar{position:static;padding:0 15px}.content{padding:20px 14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.status-list{grid-template-columns:1fr}.heading{display:block}.heading .btn{margin-top:12px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div class="mark">S</div><div><strong>STUDENT API</strong><small>CONTROL CENTRE</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-page="overview"><span>⌂</span>Overview</button>
+    <button data-page="students"><span>▤</span>Student Management</button>
+    <button data-page="cache"><span>⚡</span>Redis Cache</button>
+    <button data-page="health"><span>◉</span>System Health</button>
+  </nav>
+  <div class="side-bottom"><span class="dot"></span>API Documentation<br><small>Swagger: /swagger</small></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div><strong>Student Management API Portal</strong> <small>/ Control Centre</small></div><div class="online"><span class="dot"></span><span id="top-status">Checking system...</span></div></header>
+  <div class="content">
+    <section class="page active" id="page-overview">
+      <div class="heading"><div><h1>API Overview</h1><p>Monitor the student database, API and Redis cache from one place.</p></div><button class="btn secondary" id="refresh-all">↻ Refresh data</button></div>
+      <div class="grid">
+        <div class="metric"><div class="metric-top"><span>Database View</span><span class="metric-icon">▤</span></div><div class="metric-value" id="student-count">Not loaded</div><div class="metric-note">Records load only after an explicit GET request</div></div>
+        <div class="metric"><div class="metric-top"><span>MySQL Status</span><span class="metric-icon">▤</span></div><div class="metric-value" id="mysql-status">—</div><div class="metric-note">Database connection</div></div>
+        <div class="metric"><div class="metric-top"><span>Redis Hit Rate</span><span class="metric-icon">⚡</span></div><div class="metric-value" id="hit-rate">—</div><div class="metric-note" id="cache-counts">Cache performance</div></div>
+        <div class="metric"><div class="metric-top"><span>API Status</span><span class="metric-icon">◉</span></div><div class="metric-value" id="api-status">—</div><div class="metric-note">Service health</div></div>
+      </div>
+      <div class="section-title"><div><h2>Quick Actions</h2><p>Manage records or inspect service modules.</p></div></div>
+      <div class="panel toolbar"><button class="btn primary" id="quick-add">＋ Add Student</button><button class="btn secondary" data-goto="students">View Students</button><button class="btn secondary" data-goto="cache">Cache Analytics</button><a class="btn secondary" href="/swagger" target="_blank" rel="noopener">Swagger UI</a></div>
+    </section>
+
+    <section class="page" id="page-students">
+      <div class="heading"><div><h1>Student Management</h1><p>Use GET ALL to fetch every record or GET ONE to fetch a student by ID. Records are not loaded automatically.</p></div><button class="btn primary" id="add-student">＋ Add Student</button></div>
+      <div class="panel">
+        <div class="toolbar">
+          <button class="btn primary" id="get-all">GET ALL /students</button>
+          <input id="single-id" type="number" min="1" placeholder="Enter Student ID" style="max-width:160px">
+          <button class="btn secondary" id="get-one">GET ONE</button>
+          <input id="student-search" placeholder="Search loaded records..." disabled>
+          <button class="btn secondary" id="clear-students">Clear</button>
+          <span id="db-view-status" style="color:var(--muted);font-size:11px">Database not queried yet</span>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Student ID</th><th>Name</th><th>Department</th><th>Year</th><th>Actions</th></tr></thead><tbody id="student-rows"><tr><td colspan="5" class="empty">Choose GET ALL or enter an ID and choose GET ONE.</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-cache">
+      <div class="heading"><div><h1>Redis Cache Activity</h1><p>Inspect cache hits, misses, lookup times and the latest 100 Redis events.</p></div><button class="btn secondary" id="refresh-cache">↻ Refresh activity</button></div>
+      <div class="grid">
+        <div class="metric"><div class="metric-top"><span>Cache Hits</span><span class="metric-icon">✓</span></div><div class="metric-value" id="cache-hits">—</div></div>
+        <div class="metric"><div class="metric-top"><span>Cache Misses</span><span class="metric-icon">↘</span></div><div class="metric-value" id="cache-misses">—</div></div>
+        <div class="metric"><div class="metric-top"><span>Average HIT lookup</span><span class="metric-icon">⚡</span></div><div class="metric-value" id="avg-hit">—</div></div>
+        <div class="metric"><div class="metric-top"><span>Average MISS lookup</span><span class="metric-icon">◷</span></div><div class="metric-value" id="avg-miss">—</div></div>
+      </div>
+      <div class="section-title"><div><h2>Cache Event Timeline</h2><p>Run the same student GET twice to observe a MISS followed by a HIT.</p></div><select id="cache-filter"><option value="ALL">All events</option><option value="HIT">HIT only</option><option value="MISS">MISS only</option></select></div>
+      <div class="panel">
+        <div class="toolbar"><span style="color:var(--muted);font-size:12px">Newest events first</span><span id="cache-log-status" style="margin-left:auto;color:var(--muted);font-size:11px">Waiting for log endpoint</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Event</th><th>Cache Key</th><th>Timestamp</th><th>Lookup Duration</th></tr></thead><tbody id="cache-log-rows"><tr><td colspan="4" class="empty">No cache events loaded yet.</td></tr></tbody></table></div>
+      </div>
+      <div class="section-title"><div><h2>Raw cache statistics</h2><p>Live response from GET /cache/stats.</p></div></div>
+      <div class="panel"><pre id="cache-raw">Loading...</pre></div>
+    </section>
+
+    <section class="page" id="page-health">
+      <div class="heading"><div><h1>System Health</h1><p>Connection status reported by the FastAPI health endpoint.</p></div><button class="btn secondary" id="refresh-health">↻ Check again</button></div>
+      <div class="status-list">
+        <div class="status-card"><strong>FastAPI Service</strong><span id="health-api">Checking...</span></div>
+        <div class="status-card"><strong>MySQL Database</strong><span id="health-mysql">Checking...</span></div>
+        <div class="status-card"><strong>Redis Cache</strong><span id="health-redis">Checking...</span></div>
+      </div>
+      <div class="section-title"><div><h2>Health response</h2><p>Raw response from GET /health.</p></div></div>
+      <div class="panel"><pre id="health-raw">Loading...</pre></div>
+    </section>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="student-modal">
+  <div class="modal"><h2 id="modal-title">Add Student</h2>
+    <form id="student-form">
+      <label>Student ID<input name="student_id" type="number" min="1" required></label>
+      <label>Full Name<input name="name" required></label>
+      <label>Department<input name="department" required></label>
+      <label>Academic Year<input name="year" required></label>
+      <div class="modal-actions"><button type="button" class="btn secondary" id="cancel-modal">Cancel</button><button class="btn primary" type="submit">Save Student</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var students = [];
+var editingId = null;
+var studentsLoaded = false;
+var cacheEvents = [];
+function el(id){return document.getElementById(id);}
+function escapeHtml(value){
+  return String(value == null ? "" : value).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function toast(message,isError){
+  var node=el("toast");
+  node.textContent=message;
+  node.className="toast"+(isError?" error":"");
+  node.style.display="block";
+  window.clearTimeout(node.hideTimer);
+  node.hideTimer=window.setTimeout(function(){node.style.display="none";},3200);
+}
+async function api(url,options){
+  options=options||{};
+  var response=await fetch(url,Object.assign({},options,{
+    headers:Object.assign({"Content-Type":"application/json"},options.headers||{})
+  }));
+  var raw=await response.text();
+  var data;
+  try{data=raw?JSON.parse(raw):null;}catch(_){data=raw;}
+  if(!response.ok){
+    var message=typeof data==="string"?data:(data&&data.detail?data.detail:JSON.stringify(data));
+    throw new Error(message||response.statusText);
+  }
+  return data;
+}
+function showPage(name){
+  document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("active",p.id==="page-"+name);});
+  document.querySelectorAll(".nav button").forEach(function(b){b.classList.toggle("active",b.dataset.page===name);});
+  if(name==="students"&&!studentsLoaded) showStudentPlaceholder();
+  if(name==="cache") refreshCache();
+  if(name==="health") loadHealth();
+}
+document.querySelectorAll(".nav button").forEach(function(b){b.addEventListener("click",function(){showPage(b.dataset.page);});});
+document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){showPage(b.dataset.goto);});});
+function showStudentPlaceholder(){
+  if(studentsLoaded)return;
+  el("student-rows").innerHTML='<tr><td colspan="5" class="empty">Choose GET ALL or enter an ID and choose GET ONE.</td></tr>';
+  el("db-view-status").textContent="Database not queried yet";
+  el("student-search").disabled=true;
+}
+async function loadStudents(){
+  el("db-view-status").textContent="Executing GET /students...";
+  try{
+    var data=await api("/students");
+    students=Array.isArray(data)?data:[];
+    studentsLoaded=true;
+    el("student-search").disabled=false;
+    renderStudents();
+    el("student-count").textContent=String(students.length);
+    el("db-view-status").textContent="Loaded "+students.length+" record(s)";
+  }catch(error){
+    el("student-rows").innerHTML='<tr><td colspan="5" class="empty">'+escapeHtml(error.message)+'</td></tr>';
+    el("db-view-status").textContent="GET request failed";
+    toast("Could not load students: "+error.message,true);
+  }
+}
+async function loadSingleStudent(){
+  var raw=el("single-id").value.trim();
+  if(!raw||!Number.isInteger(Number(raw))||Number(raw)<=0){toast("Enter a valid positive Student ID",true);return;}
+  el("db-view-status").textContent="Executing GET /students/"+raw+"...";
+  try{
+    var student=await api("/students/"+encodeURIComponent(raw));
+    students=[student];studentsLoaded=true;
+    el("student-search").value="";el("student-search").disabled=false;
+    renderStudents();el("student-count").textContent="1 record";
+    el("db-view-status").textContent="Loaded student #"+student.student_id;
+  }catch(error){
+    students=[];studentsLoaded=true;
+    el("student-rows").innerHTML='<tr><td colspan="5" class="empty">'+escapeHtml(error.message)+'</td></tr>';
+    el("student-count").textContent="0 records";
+    el("db-view-status").textContent="Student #"+raw+" not found or request failed";
+    toast("Could not retrieve student: "+error.message,true);
+  }
+}
+function clearStudentView(){
+  students=[];studentsLoaded=false;
+  el("student-search").value="";el("student-search").disabled=true;el("single-id").value="";
+  el("student-rows").innerHTML='<tr><td colspan="5" class="empty">Choose GET ALL or enter an ID and choose GET ONE.</td></tr>';
+  el("student-count").textContent="Not loaded";
+  el("db-view-status").textContent="Database not queried yet";
+}
+function invalidateStudentView(message){
+  students=[];studentsLoaded=false;el("student-search").value="";el("student-search").disabled=true;
+  el("student-rows").innerHTML='<tr><td colspan="5" class="empty">'+escapeHtml(message)+' Click GET ALL to load the database again.</td></tr>';
+  el("student-count").textContent="Not loaded";
+  el("db-view-status").textContent="Waiting for explicit GET request";
+}
+function renderStudents(){
+  var query=(el("student-search").value||"").toLowerCase();
+  var rows=students.filter(function(s){
+    return [s.student_id,s.name,s.department,s.year].some(function(v){return String(v==null?"":v).toLowerCase().indexOf(query)!==-1;});
+  });
+  if(!rows.length){el("student-rows").innerHTML='<tr><td colspan="5" class="empty">No matching students found.</td></tr>';return;}
+  el("student-rows").innerHTML=rows.map(function(s){
+    return '<tr><td><span class="id-chip">#'+escapeHtml(s.student_id)+'</span></td><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.department)+'</td><td>'+escapeHtml(s.year)+'</td><td><button class="btn secondary small edit" data-id="'+Number(s.student_id)+'">Edit</button> <button class="btn danger small delete" data-id="'+Number(s.student_id)+'">Delete</button></td></tr>';
+  }).join("");
+  document.querySelectorAll(".edit").forEach(function(b){b.addEventListener("click",function(){editStudent(Number(b.dataset.id));});});
+  document.querySelectorAll(".delete").forEach(function(b){b.addEventListener("click",function(){deleteStudent(Number(b.dataset.id));});});
+}
+function openAdd(){
+  editingId=null;el("modal-title").textContent="Add Student";el("student-form").reset();
+  el("student-form").elements.student_id.disabled=false;el("student-modal").classList.add("show");
+}
+function editStudent(id){
+  var student=students.find(function(s){return Number(s.student_id)===id;});
+  if(!student)return;
+  editingId=id;el("modal-title").textContent="Edit Student";
+  var form=el("student-form");
+  form.elements.student_id.value=student.student_id;form.elements.student_id.disabled=true;
+  form.elements.name.value=student.name;form.elements.department.value=student.department;form.elements.year.value=student.year;
+  el("student-modal").classList.add("show");
+}
+function closeModal(){el("student-modal").classList.remove("show");}
+async function deleteStudent(id){
+  if(!window.confirm("Delete student "+id+"? This cannot be undone."))return;
+  try{await api("/students/"+id,{method:"DELETE"});toast("Student deleted successfully");invalidateStudentView("Student deleted successfully.");}
+  catch(error){toast(error.message,true);}
+}
+el("student-form").addEventListener("submit",async function(event){
+  event.preventDefault();
+  var form=event.currentTarget;
+  var body={name:form.elements.name.value.trim(),department:form.elements.department.value.trim(),year:form.elements.year.value.trim()};
+  try{
+    if(editingId!==null){
+      await api("/students/"+editingId,{method:"PUT",body:JSON.stringify(body)});
+      toast("Student updated successfully");
+    }else{
+      body.student_id=Number(form.elements.student_id.value);
+      await api("/students",{method:"POST",body:JSON.stringify(body)});
+      toast("Student created successfully");
+    }
+    closeModal();invalidateStudentView("Student record saved successfully.");
+  }catch(error){toast(error.message,true);}
+});
+async function loadCache(){
+  try{
+    var data=await api("/cache/stats");
+    el("cache-hits").textContent=data.cache_hits;
+    el("cache-misses").textContent=data.cache_misses;
+    var rate=Number(data.hit_ratio||0)*100;
+    el("hit-rate").textContent=rate.toFixed(1)+"%";
+    el("cache-counts").textContent=data.cache_hits+" hits · "+data.cache_misses+" misses";
+    el("cache-raw").textContent=JSON.stringify(data,null,2);
+  }catch(error){el("cache-raw").textContent=error.message;}
+}
+async function loadCacheLogs(){
+  el("cache-log-status").textContent="Loading events...";
+  try{
+    var data=await api("/cache/logs");
+    cacheEvents=Array.isArray(data)?data:(data.events||[]);
+    var hits=cacheEvents.filter(function(e){return String(e.event||"").toUpperCase()==="HIT";});
+    var misses=cacheEvents.filter(function(e){return String(e.event||"").toUpperCase()==="MISS";});
+    function average(items){
+      if(!items.length)return "—";
+      return (items.reduce(function(sum,e){return sum+Number(e.duration_ms||0);},0)/items.length).toFixed(3)+" ms";
+    }
+    el("avg-hit").textContent=average(hits);el("avg-miss").textContent=average(misses);
+    el("cache-log-status").textContent=cacheEvents.length+" event(s) loaded";
+    renderCacheLogs();
+  }catch(error){
+    el("cache-log-status").textContent="Could not load /cache/logs";
+    el("cache-log-rows").innerHTML='<tr><td colspan="4" class="empty">'+escapeHtml(error.message)+'</td></tr>';
+  }
+}
+function renderCacheLogs(){
+  var filter=el("cache-filter").value;
+  var list=cacheEvents.filter(function(e){return filter==="ALL"||String(e.event||"").toUpperCase()===filter;});
+  if(!list.length){el("cache-log-rows").innerHTML='<tr><td colspan="4" class="empty">No events match this filter.</td></tr>';return;}
+  el("cache-log-rows").innerHTML=list.map(function(e){
+    var type=String(e.event||"UNKNOWN").toUpperCase();
+    var time=e.timestamp?new Date(e.timestamp).toLocaleString():"—";
+    var duration=e.duration_ms==null?"—":Number(e.duration_ms).toFixed(3)+" ms";
+    return '<tr><td><span class="method '+(type==="HIT"?"hit":"miss")+'">'+escapeHtml(type)+'</span></td><td>'+escapeHtml(e.key||"—")+'</td><td>'+escapeHtml(time)+'</td><td>'+escapeHtml(duration)+'</td></tr>';
+  }).join("");
+}
+async function loadHealth(){
+  try{
+    var data=await api("/health");
+    ["api","mysql","redis"].forEach(function(k){el("health-"+k).textContent=data[k]||"Unknown";});
+    el("api-status").textContent=data.api||"Unknown";
+    el("mysql-status").textContent=data.mysql||"Unknown";
+    el("top-status").textContent="Health checked";
+    el("health-raw").textContent=JSON.stringify(data,null,2);
+  }catch(error){
+    el("top-status").textContent="Health check failed";
+    el("health-raw").textContent=error.message;
+    ["api","mysql","redis"].forEach(function(k){el("health-"+k).textContent="Unavailable";});
+  }
+}
+async function refreshCache(){await Promise.allSettled([loadCache(),loadCacheLogs()]);}
+async function refreshAll(){await Promise.allSettled([loadCache(),loadHealth()]);}
+el("get-all").addEventListener("click",loadStudents);
+el("get-one").addEventListener("click",loadSingleStudent);
+el("clear-students").addEventListener("click",clearStudentView);
+el("student-search").addEventListener("input",renderStudents);
+el("add-student").addEventListener("click",openAdd);
+el("quick-add").addEventListener("click",openAdd);
+el("cancel-modal").addEventListener("click",closeModal);
+el("refresh-all").addEventListener("click",refreshAll);
+el("refresh-cache").addEventListener("click",refreshCache);
+el("refresh-health").addEventListener("click",loadHealth);
+el("cache-filter").addEventListener("change",renderCacheLogs);
+refreshAll();
+</script>
+</body>
+</html>
